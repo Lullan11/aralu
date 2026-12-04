@@ -54,8 +54,9 @@ export function transformationUrl(publicId, transformations = []) {
 // Fuerza la descarga en celulares usando Content-Disposition de Cloudinary.
 export function downloadUrl(publicId, filename = 'fotografia.jpg') {
   if (!publicId) throw new Error('El public_id es obligatorio.');
-  const safeFilename = filename.replace(/[^a-zA-Z0-9._-]/g, '-');
-  return imageUrl(publicId, [`fl_attachment:${safeFilename}`]);
+  // No agregamos la extensión al nombre de la transformación: Cloudinary
+  // interpreta el punto como un separador de transformaciones.
+  return imageUrl(publicId, ['fl_attachment']);
 }
 
 export async function createThumbnail(file, maxSize = 480) {
