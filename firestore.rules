@@ -20,7 +20,8 @@ service cloud.firestore {
 
     match /usuarios/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow create: if isAdmin() && request.resource.data.rol in ['admin', 'operador'];
+      allow create: if (isAdmin() && request.resource.data.rol in ['admin', 'operador'])
+        || (signedIn() && request.auth.uid == uid && request.resource.data.rol == 'operador');
       allow update: if isAdmin() || (request.auth.uid == uid && request.resource.data.rol == resource.data.rol);
       allow delete: if isAdmin();
     }
