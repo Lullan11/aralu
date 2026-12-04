@@ -1,0 +1,36 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "fotografias",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "documento", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "fotografias",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "sinDueno", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "descargas_qr",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "documento", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "auditoria",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

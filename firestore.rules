@@ -1,0 +1,57 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return signedIn() && userDoc().rol == 'admin';
+    }
+
+    function isOperator() {
+      return signedIn() && (userDoc().rol == 'admin' || userDoc().rol == 'operador');
+    }
+
+    match /usuarios/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isAdmin() && request.resource.data.rol in ['admin', 'operador'];
+      allow update: if isAdmin() || (request.auth.uid == uid && request.resource.data.rol == resource.data.rol);
+      allow delete: if isAdmin();
+    }
+
+    match /fondos/{fundId} {
+      allow read, write: if isOperator();
+    }
+
+    match /fotografias/{photoId} {
+      allow read, write: if isOperator();
+    }
+npm run dev -- --host 127.0.0.1
+    match /experiencias/{experienceId} {
+      allow read, write: if isOperator();
+    }
+
+    match /descargas_qr/{downloadId} {
+      allow create: if signedIn() && request.resource.data.usuarioId == request.auth.uid;
+      allow get: if resource.data.publico == true;
+      allow list: if isOperator();
+      allow update, delete: if false;
+    }
+
+    match /auditoria/{auditId} {
+      allow create: if isOperator() && request.resource.data.usuarioId == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
