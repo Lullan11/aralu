@@ -51,6 +51,13 @@ export function transformationUrl(publicId, transformations = []) {
   return imageUrl(publicId, transformations);
 }
 
+// Fuerza la descarga en celulares usando Content-Disposition de Cloudinary.
+export function downloadUrl(publicId, filename = 'fotografia.jpg') {
+  if (!publicId) throw new Error('El public_id es obligatorio.');
+  const safeFilename = filename.replace(/[^a-zA-Z0-9._-]/g, '-');
+  return imageUrl(publicId, [`fl_attachment:${safeFilename}`]);
+}
+
 export async function createThumbnail(file, maxSize = 480) {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));

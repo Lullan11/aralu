@@ -3,7 +3,7 @@ import { jsPDF } from 'jspdf';
 import { SelfieSegmentation } from '@mediapipe/selfie_segmentation';
 import { auth } from './config/firebase.js';
 import { getCurrentUserProfile, observeAuth, resetPassword, signIn, signOutUser } from './services/auth.js';
-import { cloudinaryFolders, optimizePhoto, uploadImage } from './services/cloudinary.js';
+import { cloudinaryFolders, downloadUrl, optimizePhoto, uploadImage } from './services/cloudinary.js';
 import { collections, createFund, createPhoto, createPublicDownload, getPublicDownload, listCollection, listPhotosByDocument, listPhotosWithoutOwner, recordAudit, recordQrDownload, updateDocument } from './services/firestore.js';
 import './styles.css';
 import './theme.css';
@@ -179,11 +179,12 @@ async function renderPublicDownload(token) {
     const fallbackId = query.get('id') || token;
     const download = await getPublicDownload(token).catch(() => null);
     if (!download && fallbackUrl) {
-      app.innerHTML = `<main class="auth-shell"><section class="auth-card public-download"><div class="brand-mark">A</div><p class="eyebrow">ARALU COLOMBIA</p><h1>Descarga de fotografía</h1><img class="public-photo" src="${escapeHtml(fallbackUrl)}" alt="Fotografía disponible para descarga"><p class="muted">ID de fotografía: ${escapeHtml(fallbackId)}</p><a class="button button-primary" href="${escapeHtml(fallbackUrl)}" target="_blank" rel="noreferrer">Abrir fotografía</a></section></main>`;
+      app.innerHTML = `<main class="auth-shell"><section class="auth-card public-download"><div class="brand-mark">A</div><p class="eyebrow">ARALU COLOMBIA</p><h1>Descarga de fotografía</h1><img class="public-photo" src="${escapeHtml(fallbackUrl)}" alt="Fotografía disponible para descarga"><p class="muted">ID de fotografía: ${escapeHtml(fallbackId)}</p><a class="button button-primary" download="fotografia.jpg" href="${escapeHtml(fallbackUrl)}">Descargar fotografía</a></section></main>`;
       return;
     }
     if (!download || download.publico === false) throw new Error('Enlace no disponible.');
-    app.innerHTML = `<main class="auth-shell"><section class="auth-card public-download"><div class="brand-mark">A</div><p class="eyebrow">ARALÚ COLOMBIA</p><h1>Descarga de fotografía</h1><img class="public-photo" src="${escapeHtml(download.url)}" alt="Fotografía disponible para descarga"><p class="muted">ID de fotografía: ${escapeHtml(download.fotografiaId)}</p><a class="button button-primary" download="fotografia.jpg" href="${escapeHtml(download.url)}">Descargar fotografía</a></section></main>`;
+    const attachmentUrl = download.publicId ? downloadUrl(download.publicId) : download.url;
+    app.innerHTML = `<main class="auth-shell"><section class="auth-card public-download"><div class="brand-mark">A</div><p class="eyebrow">ARALÚ COLOMBIA</p><h1>Descarga de fotografía</h1><img class="public-photo" src="${escapeHtml(download.url)}" alt="Fotografía disponible para descarga"><p class="muted">ID de fotografía: ${escapeHtml(download.fotografiaId)}</p><a class="button button-primary" download="fotografia.jpg" href="${escapeHtml(attachmentUrl)}">Descargar fotografía</a></section></main>`;
   } catch (error) { app.innerHTML = `<main class="auth-shell"><section class="auth-card"><h1>Enlace no disponible</h1><p class="muted">Esta descarga no existe o ya no está disponible.</p></section></main>`; }
 }
 
